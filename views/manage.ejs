@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<h1 class="detail-title">Ресурстарды басқару</h1>
+<p id="manage-access">Бұл бет әкімшілерге арналған. <a href="/account">Жүйеге кіру</a></p>
+<div id="manager" data-schemas="<%= JSON.stringify(schemas) %>" hidden>
+  <label for="resource">Ресурс</label>
+  <select id="resource">
+    <option value="courses">Курстар</option><option value="teachers">Оқытушылар</option>
+    <option value="students">Студенттер</option><option value="lessons">Сабақтар</option>
+    <option value="enrollments">Жазылулар</option><option value="progress">Прогресс</option>
+  </select>
+  <div class="manage-grid">
+    <section class="panel">
+      <div class="section-head"><h2>Жазбалар</h2><button id="refresh" class="secondary">Жаңарту</button></div>
+      <div id="records" class="records"></div>
+    </section>
+    <section class="panel">
+      <h2 id="form-title">Курс қосу</h2>
+      <form id="resource-form">
+        <div id="fields"></div>
+        <div class="actions"><button class="button" id="save-resource">Курс қосу</button><button type="button" id="clear" class="secondary">Жаңа жазба</button></div>
+        <p id="form-error" class="form-message" role="alert" hidden></p>
+      </form>
+    </section>
+  </div>
+</div>
+<%- include('partials/footer') %>

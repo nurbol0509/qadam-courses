@@ -1,0 +1,2739 @@
+{
+  "info": {
+    "name": "Qadam Courses · №7–10 және СӨЖ №2",
+    "description": "Алдымен №9, одан кейін №10, №7, №8 және СӨЖ №2 папкаларын ретімен іске қосыңыз.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "№9 · Аутентификация",
+      "description": "Ретін сақтаңыз. Бірінші сұраныс әр іске қосуға жаңа email жасайды.",
+      "item": [
+        {
+          "name": "01 · Тіркелу және role=admin → customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Күтілетін статус — 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сынақ тыңдаушысы\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = pm.variables.replaceIn('{{$guid}}');",
+                  "pm.environment.set('customerEmail', 'qadam-' + suffix + '@example.com');",
+                  "pm.environment.set('otherEmail', 'qadam-other-' + suffix + '@example.com');",
+                  "pm.environment.set('testSuffix', suffix);",
+                  "pm.environment.set('customerPassword', 'Qadam-test-' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.user.role).to.eql(\"customer\");",
+                  "  pm.expect(j.user).to.not.have.property(\"password_hash\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Қате email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Күтілетін статус — 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сынақ тыңдаушысы\",\n  \"email\": \"invalid-email\",\n  \"password\": \"{{customerPassword}}\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"VALIDATION_ERROR\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.details).to.have.property(\"email\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 · Customer кіреді және JWT алады",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.token.split(\".\")).to.have.lengthOf(3);",
+                  "  pm.expect(j.expiresIn).to.be.above(0);",
+                  "});",
+                  "if (pm.response.code === 200) pm.environment.set(\"customerToken\", j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 · Қате құпиясөз",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Күтілетін статус — 401.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"INVALID_CREDENTIALS\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 · Токенсіз профиль",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "description": "Күтілетін статус — 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"TOKEN_REQUIRED\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin кіреді",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.user.role).to.eql(\"admin\");",
+                  "});",
+                  "if (pm.response.code === 200) pm.environment.set(\"adminToken\", j.token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "№10 · Авторизация",
+      "description": "JWT, admin CRUD, екі customer және жазылу иесі. Соңғы жою осы тест жасаған курсқа тәуелді.",
+      "item": [
+        {
+          "name": "06 · Customer профилі",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.user.email).to.eql(pm.environment.get(\"customerEmail\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 · Customer курс қоса алмайды",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ]
+            },
+            "description": "Күтілетін статус — 403.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Қорғау курсы\",\n  \"slug\": \"postman-{{testSuffix}}\",\n  \"description\": \"API тексерісіне арналған жеке курс.\",\n  \"teacher_id\": 1,\n  \"category\": \"Бағдарламалау\",\n  \"level\": \"beginner\",\n  \"price\": 15000,\n  \"duration_hours\": 12,\n  \"status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"FORBIDDEN\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 · Admin жеке курс қосады",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ]
+            },
+            "description": "Күтілетін статус — 201.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Қорғау курсы\",\n  \"slug\": \"postman-{{testSuffix}}\",\n  \"description\": \"API тексерісіне арналған жеке курс.\",\n  \"teacher_id\": 1,\n  \"category\": \"Бағдарламалау\",\n  \"level\": \"beginner\",\n  \"price\": 15000,\n  \"duration_hours\": 12,\n  \"status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.id).to.be.a(\"number\");",
+                  "  pm.expect(j.status).to.eql(\"published\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"courseId\", j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin курсты өңдейді",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/{{courseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "{{courseId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Өңделген қорғау курсы\",\n  \"slug\": \"postman-{{testSuffix}}\",\n  \"description\": \"API тексерісіне арналған жеке курс.\",\n  \"teacher_id\": 1,\n  \"category\": \"Бағдарламалау\",\n  \"level\": \"beginner\",\n  \"price\": 15000,\n  \"duration_hours\": 12,\n  \"status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.title).to.eql(\"Өңделген қорғау курсы\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Екінші customer тіркеледі",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Күтілетін статус — 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сынақ тыңдаушысы\",\n  \"email\": \"{{otherEmail}}\",\n  \"password\": \"{{customerPassword}}\",\n  \"role\": \"customer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.user.role).to.eql(\"customer\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Екінші customer кіреді",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{otherEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.user.role).to.eql(\"customer\");",
+                  "});",
+                  "if (pm.response.code === 200) pm.environment.set(\"otherToken\", j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Бірінші customer курсқа жазылады",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments"
+              ]
+            },
+            "description": "Күтілетін статус — 201.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"course_id\": {{courseId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.status).to.eql(\"active\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"enrollmentId\", j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Өз жазылуларын оқу",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.some(row => row.id === Number(pm.environment.get(\"enrollmentId\")))).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Бөтен жазылуды өзгерту",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{enrollmentId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 403.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"cancelled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"FORBIDDEN\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Бөтен жазылуды жою",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{enrollmentId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 403.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"FORBIDDEN\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Өз жазылуынан бас тарту",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{enrollmentId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"cancelled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.status).to.eql(\"cancelled\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Тест жазылуын жою",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{enrollmentId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.id).to.eql(Number(pm.environment.get(\"enrollmentId\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 · Admin жеке курсты жояды",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/{{courseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "{{courseId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.id).to.eql(Number(pm.environment.get(\"courseId\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Жойылған сол ID → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/{{courseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "{{courseId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"NOT_FOUND\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 · Жарамсыз JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "description": "Күтілетін статус — 401.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{invalidToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('invalidToken', 'invalid.token.value');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"INVALID_TOKEN\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "№7 · Дерекқорлар",
+      "description": "Admin токені керек. DataGrip үшін әр технологияның 201 және PUT сұраныстарынан соң тоқтаңыз.",
+      "item": [
+        {
+          "name": "Native MongoDB · қосу",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/native-notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "native-notes"
+              ]
+            },
+            "description": "Күтілетін статус — 201.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Тест жоспары\",\n  \"text\": \"MongoDB native жазбасы.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j).to.have.property(\"_id\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"nativeId\", j._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Native MongoDB · оқу",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/native-notes/{{nativeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "native-notes",
+                "{{nativeId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.title).to.eql(\"Тест жоспары\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Native MongoDB · өңдеу",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/native-notes/{{nativeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "native-notes",
+                "{{nativeId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Жаңартылды · Native MongoDB\",\n  \"text\": \"MongoDB native жазбасы.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.title).to.eql(\"Жаңартылды · Native MongoDB\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Native MongoDB · жою",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/native-notes/{{nativeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "native-notes",
+                "{{nativeId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 204.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Дене бос\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Native MongoDB · жойылған жазбаны оқу",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/native-notes/{{nativeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "native-notes",
+                "{{nativeId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"NOT_FOUND\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mongoose · қосу",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mongoose-reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mongoose-reviews"
+              ]
+            },
+            "description": "Күтілетін статус — 201.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Тест пікірі\",\n  \"text\": \"Mongoose арқылы курс пікірі.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j).to.have.property(\"_id\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"reviewId\", j._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mongoose · оқу",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mongoose-reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mongoose-reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.title).to.eql(\"Тест пікірі\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mongoose · өңдеу",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mongoose-reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mongoose-reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Жаңартылды · Mongoose\",\n  \"text\": \"Mongoose арқылы курс пікірі.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.title).to.eql(\"Жаңартылды · Mongoose\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mongoose · жою",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mongoose-reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mongoose-reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 204.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Дене бос\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mongoose · жойылған жазбаны оқу",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mongoose-reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mongoose-reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"NOT_FOUND\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mysql2 pool · қосу",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mysql-sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mysql-sessions"
+              ]
+            },
+            "description": "Күтілетін статус — 201.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Тест шеберханасы\",\n  \"seats\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j).to.have.property(\"id\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"sessionId\", j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mysql2 pool · оқу",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mysql-sessions/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mysql-sessions",
+                "{{sessionId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.title).to.eql(\"Тест шеберханасы\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mysql2 pool · өңдеу",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mysql-sessions/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mysql-sessions",
+                "{{sessionId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Жаңартылды · mysql2 pool\",\n  \"seats\": 28\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.title).to.eql(\"Жаңартылды · mysql2 pool\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mysql2 pool · жою",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mysql-sessions/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mysql-sessions",
+                "{{sessionId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 204.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Дене бос\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mysql2 pool · жойылған жазбаны оқу",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/mysql-sessions/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "mysql-sessions",
+                "{{sessionId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"NOT_FOUND\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sequelize · қосу",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/sequelize-courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "sequelize-courses"
+              ]
+            },
+            "description": "Күтілетін статус — 201.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Тест ORM курсы\",\n  \"slug\": \"orm-{{testSuffix}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j).to.have.property(\"id\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"ormCourseId\", j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sequelize · оқу",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/sequelize-courses/{{ormCourseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "sequelize-courses",
+                "{{ormCourseId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.title).to.eql(\"Тест ORM курсы\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sequelize · өңдеу",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/sequelize-courses/{{ormCourseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "sequelize-courses",
+                "{{ormCourseId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Жаңартылды · Sequelize\",\n  \"slug\": \"orm-{{testSuffix}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.title).to.eql(\"Жаңартылды · Sequelize\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sequelize · жою",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/sequelize-courses/{{ormCourseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "sequelize-courses",
+                "{{ormCourseId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 204.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Дене бос\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sequelize · жойылған жазбаны оқу",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/sequelize-courses/{{ormCourseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "sequelize-courses",
+                "{{ormCourseId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"NOT_FOUND\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sequelize · үш байланыс",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lab/sequelize/associations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lab",
+                "sequelize",
+                "associations"
+              ]
+            },
+            "description": "Күтілетін статус — 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.users.find(u => u.email === \"ali@orm.example\").profile).to.be.an(\"object\");",
+                  "  pm.expect(j.users.find(u => u.email === \"ali@orm.example\").courses.length).to.be.at.least(2);",
+                  "  pm.expect(j.courses.find(c => c.slug === \"orm-rest\").lessons.length).to.be.at.least(2);",
+                  "  pm.expect(j.courses.find(c => c.slug === \"orm-rest\").students.length).to.be.at.least(2);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "№8 · Валидация және қателер",
+      "description": "400–422 негізгі сервиске, 500/503/429 оқшауланған тест серверіне жіберіледі.",
+      "item": [
+        {
+          "name": "400 · Қате email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Күтілетін статус — 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сынақ тыңдаушысы\",\n  \"email\": \"invalid-email\",\n  \"password\": \"{{customerPassword}}\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"VALIDATION_ERROR\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.details.email).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 · Токенсіз",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "description": "Күтілетін статус — 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"TOKEN_REQUIRED\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 · Customer курс қосады",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ]
+            },
+            "description": "Күтілетін статус — 403.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Қорғау курсы\",\n  \"slug\": \"postman-{{testSuffix}}\",\n  \"description\": \"API тексерісіне арналған жеке курс.\",\n  \"teacher_id\": 1,\n  \"category\": \"Бағдарламалау\",\n  \"level\": \"beginner\",\n  \"price\": 15000,\n  \"duration_hours\": 12,\n  \"status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"FORBIDDEN\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 · Жойылған курс",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/{{courseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "{{courseId}}"
+              ]
+            },
+            "description": "Күтілетін статус — 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"NOT_FOUND\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 · Email қайталанды",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Күтілетін статус — 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сынақ тыңдаушысы\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"EMAIL_IN_USE\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 · Жабық курсқа жазылу",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments"
+              ]
+            },
+            "description": "Күтілетін статус — 422.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"COURSE_NOT_PUBLISHED\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "500 · Оқшауланған ішкі ақау",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fixtureUrl}}/api/courses?q=fixture-500",
+              "host": [
+                "{{fixtureUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "fixture-500"
+                }
+              ]
+            },
+            "description": "Күтілетін статус — 500."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 500\", () => pm.response.to.have.status(500));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"INTERNAL_ERROR\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "503 · Сыртқы сервис имитациясы 1/3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fixtureUrl}}/api/courses/1/price/USD",
+              "host": [
+                "{{fixtureUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "1",
+                "price",
+                "USD"
+              ]
+            },
+            "description": "Күтілетін статус — 503."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"FX_UNAVAILABLE\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "503 · Сыртқы сервис имитациясы 2/3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fixtureUrl}}/api/courses/1/price/USD",
+              "host": [
+                "{{fixtureUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "1",
+                "price",
+                "USD"
+              ]
+            },
+            "description": "Күтілетін статус — 503."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"FX_UNAVAILABLE\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "503 · Сыртқы сервис имитациясы 3/3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fixtureUrl}}/api/courses/1/price/USD",
+              "host": [
+                "{{fixtureUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "1",
+                "price",
+                "USD"
+              ]
+            },
+            "description": "Күтілетін статус — 503."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"FX_UNAVAILABLE\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "429 · Төртінші FX сұранысы",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fixtureUrl}}/api/courses/1/price/USD",
+              "host": [
+                "{{fixtureUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "1",
+                "price",
+                "USD"
+              ]
+            },
+            "description": "Күтілетін статус — 429."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 429\", () => pm.response.to.have.status(429));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Қате форматы\", () => {\n  pm.expect(j.success).to.eql(false);\n  pm.expect(j.code).to.eql(\"RATE_LIMITED\");\n  pm.expect(j.message).to.be.a(\"string\");\n  pm.expect(j).to.not.have.property(\"stack\");\n});",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Retry-After\")).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "200 · Лимит каталогқа әсер етпейді",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fixtureUrl}}/api/courses",
+              "host": [
+                "{{fixtureUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ]
+            },
+            "description": "Күтілетін статус — 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "СӨЖ №2 · Интеграция және Swagger",
+      "description": "Frankfurter-дің нақты жауабы және құжаттама.",
+      "item": [
+        {
+          "name": "Каталог JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ]
+            },
+            "description": "Күтілетін статус — 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Каталог XML",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/export.xml",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "export.xml"
+              ]
+            },
+            "description": "Күтілетін статус — 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Құжат қайтарылды\", () => pm.expect(pm.response.text()).to.include(\"<courses>\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Frankfurter · нақты KZT → USD",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/1/price/USD",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "1",
+                "price",
+                "USD"
+              ]
+            },
+            "description": "Күтілетін статус — 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.base).to.eql(\"KZT\");",
+                  "  pm.expect(j.currency).to.eql(\"USD\");",
+                  "  pm.expect(j.rate).to.be.above(0);",
+                  "  pm.expect(j.provider).to.eql(\"Frankfurter\");",
+                  "  pm.expect(j.convertedPrice).to.eql(Math.round(j.priceKzt * j.rate * 100) / 100);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api-docs/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api-docs"
+              ]
+            },
+            "description": "Күтілетін статус — 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Құжат қайтарылды\", () => pm.expect(pm.response.text()).to.include(\"swagger-ui\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OpenAPI және Bearer схемасы",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/openapi.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "openapi.json"
+              ]
+            },
+            "description": "Күтілетін статус — 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Жауап өрістері\", () => {",
+                  "  pm.expect(j.components.securitySchemes.bearerAuth.scheme).to.eql(\"bearer\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

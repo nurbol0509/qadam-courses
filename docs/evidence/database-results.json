@@ -1,0 +1,99 @@
+{
+  "platform": "linux/x64",
+  "compose": "NAME                   IMAGE              COMMAND                  SERVICE   CREATED          STATUS                    PORTS\nqadam-verify-api-1     qadam-verify-api   \"docker-entrypoint.s…\"   api       21 seconds ago   Up 6 seconds (healthy)    127.0.0.1:3000->3000/tcp\nqadam-verify-mongo-1   mongo:8.0          \"docker-entrypoint.s…\"   mongo     44 seconds ago   Up 14 seconds (healthy)   127.0.0.1:27018->27017/tcp\nqadam-verify-mysql-1   mysql:8.4          \"docker-entrypoint.s…\"   mysql     44 seconds ago   Up 14 seconds (healthy)   33060/tcp, 127.0.0.1:3307->3306/tcp\n",
+  "ids": {
+    "course": 8,
+    "note": "6b12fceba2482aabb66e2d69",
+    "review": "6b12fceba2482aabb66e2d6a",
+    "session": 4,
+    "orm": 5
+  },
+  "before": {
+    "row": {
+      "id": 8,
+      "title": "Қайта қосылатын сынақ",
+      "slug": "persistence-check"
+    },
+    "pool": {
+      "id": 4,
+      "title": "Тұрақты сессия",
+      "seats": 18
+    },
+    "orm": {
+      "id": 5,
+      "title": "Тұрақты ORM",
+      "slug": "persistence-orm"
+    },
+    "note": {
+      "_id": "6b12fceba2482aabb66e2d69",
+      "title": "Тұрақты жазба",
+      "text": "Native тұрақтылық сынағы"
+    },
+    "review": {
+      "_id": "6b12fceba2482aabb66e2d6a",
+      "title": "Тұрақты пікір",
+      "text": "ODM тұрақтылық сынағы",
+      "createdAt": "2026-12-04T17:48:27.782Z",
+      "updatedAt": "2026-12-04T17:48:27.782Z"
+    },
+    "profiles": [
+      {
+        "email": "ali@orm.example",
+        "bio": "Express пен SQL үйреніп жүрмін."
+      },
+      {
+        "email": "arai@orm.example",
+        "bio": "Веб бағдарламалауға қызығамын."
+      }
+    ],
+    "lessons": [
+      {
+        "slug": "orm-rest",
+        "title": "HTTP әдістері"
+      },
+      {
+        "slug": "orm-rest",
+        "title": "Express маршруттары"
+      }
+    ],
+    "pivot": [
+      {
+        "email": "ali@orm.example",
+        "slug": "orm-rest"
+      },
+      {
+        "email": "ali@orm.example",
+        "slug": "orm-sql"
+      },
+      {
+        "email": "arai@orm.example",
+        "slug": "orm-rest"
+      }
+    ],
+    "counts": {
+      "usersN": 2,
+      "enrollmentsN": 3,
+      "lessonsN": 3,
+      "workshopsN": 2,
+      "notesN": 2,
+      "reviewsN": 2,
+      "adminN": 1,
+      "catalogN": 4
+    }
+  },
+  "persisted": true,
+  "modified": {
+    "pool": {
+      "id": 4,
+      "title": "Жаңарған сессия",
+      "seats": 25
+    },
+    "note": {
+      "_id": "6b12fceba2482aabb66e2d69",
+      "title": "Жаңарған жазба",
+      "text": "Native тұрақтылық сынағы"
+    }
+  },
+  "deleted": true,
+  "single": "{\n  \"before\": {\n    \"id\": 5,\n    \"title\": \"Жеке connection\",\n    \"seats\": 12\n  },\n  \"after\": {\n    \"id\": 5,\n    \"title\": \"Жеке connection\",\n    \"seats\": 18\n  },\n  \"deleted\": 1,\n  \"remaining\": 0\n}"
+}

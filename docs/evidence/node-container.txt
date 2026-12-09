@@ -1,0 +1,36 @@
+> qadam-course-platform@2.0.0 test
+> node --test tests/api.test.cjs
+
+✔ №9.1 Тіркелу → 201, role=admin → customer, SQLite-де bcrypt және профиль (680.166208ms)
+✔ №9.2 Қате email → 400 және details.email (10.76371ms)
+✔ №9.3 Дұрыс login → 200, JWT және exp (264.83495ms)
+✔ №9.4 Қате құпиясөз → 401 (261.377184ms)
+✔ №9.5 Токенсіз профиль → 401 (3.507702ms)
+✔ №10.6 Customer профилі → 200 және өз ID-і (2.846736ms)
+✔ №10.7 Customer курс қосады → 403 (2.996154ms)
+✔ №10.8 Admin курс қосады → 201, өзгертеді → 200 (264.037074ms)
+✔ №10.9 Admin жою → 200, GET → 404, SQLite жолы жоқ (5.619123ms)
+✔ №10.10 Жарамсыз JWT → 401 (2.430987ms)
+✔ Мерзімі өткен қолтаңбалы JWT → 401 TOKEN_EXPIRED (2.021876ms)
+✔ Тіркелу бірегейлігі → 409, регистрге тәуелсіз (2.365196ms)
+✔ Екі customer: жазылу, тізім, бөтен оқу/өзгерту/жою/прогресс → 403 (564.587395ms)
+✔ Жабық курс, формат, тип және диапазон → 422/400 (10.26846ms)
+✔ SQLite шектеулері тікелей SQL кезінде де орындалады (0.708787ms)
+{"requestId":"94ea60ee-9fb9-4b02-b6c1-87958c688330","method":"GET","status":500,"code":"INTERNAL_ERROR","type":"TypeError"}
+{"requestId":"b65f0e8b-63dc-4145-bcff-c26afd5fdce8","method":"GET","status":503,"code":"FX_UNAVAILABLE","type":"Error"}
+{"requestId":"7b0bbbee-0848-4a94-8199-4aa34b51fb01","method":"GET","status":503,"code":"FX_UNAVAILABLE","type":"Error"}
+{"requestId":"0e99338c-1f59-46ea-8227-a9847cf1774c","method":"GET","status":503,"code":"FX_UNAVAILABLE","type":"Error"}
+✔ 500, 503 және жеке FX 429 лимиті, каталог ашық қалады (16.700841ms)
+{"requestId":"06b27d6a-b40e-46f7-b73a-d93e5cdbbc33","method":"GET","status":503,"code":"FX_UNAVAILABLE","type":"Error"}
+✔ Сыртқы HTTP тест сервисі: жауапты өңдеу, валюта, кэш және таймаут (195.528149ms)
+✔ СӨЖ №1: сүзгі, XML, каталог, бағдарлама және Swagger (42.503121ms)
+✔ СӨЖ №1 деректері SQLite жаңартылғанда сақталады (28.90425ms)
+✔ Қатар тіркелген екі сұраныстың біреуі ғана 201 алады (281.888488ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3156.821136

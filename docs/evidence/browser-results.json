@@ -1,0 +1,34 @@
+{
+  "created": {
+    "id": 9,
+    "status": 201,
+    "sqlite": [
+      9,
+      "Қорғау · SQLite дерегін тексеру"
+    ]
+  },
+  "updated": {
+    "id": 9,
+    "status": 200,
+    "sqlite": [
+      9,
+      "Қорғау · жаңартылған курс"
+    ]
+  },
+  "deleted": {
+    "id": 9,
+    "status": 200,
+    "sqlite": null,
+    "get": 404
+  },
+  "swagger": {
+    "status": 200,
+    "role": "admin"
+  },
+  "customer": {
+    "register": 201,
+    "role": "customer",
+    "progress": 33,
+    "enrollment": "cancelled"
+  }
+}

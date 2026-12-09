@@ -1,0 +1,42 @@
+{
+  "name": "qadam-course-platform",
+  "version": "2.0.0",
+  "description": "Qadam Courses – оқу платформасы",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/api.test.cjs",
+    "test:postman": "node scripts/run-postman.cjs",
+    "seed": "node scripts/seed.cjs",
+    "mysql:single": "node scripts/mysql-single.cjs",
+    "snapshot": "node scripts/sqlite-snapshot.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "ejs": "3.1.10",
+    "express": "5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.10.0",
+    "mongoose": "^9.13.2",
+    "mysql2": "^3.26.1",
+    "sequelize": "^6.37.8",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "devDependencies": {
+    "newman": "6.2.3"
+  }
+}

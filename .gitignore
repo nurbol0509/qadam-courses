@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+snapshots/
+*.sqlite
+*.sqlite-*
+.DS_Store
+npm-debug.log*
+
+public-check.json

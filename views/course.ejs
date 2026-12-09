@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+<a class="back" href="/">← Курс каталогы</a>
+<div class="detail-layout">
+  <section>
+    <p class="eyebrow"><%= course.category %> · <%= levels[course.level] %></p>
+    <h1 class="detail-title"><%= course.title %></h1>
+    <p class="lead"><%= course.description %></p>
+    <div class="teacher">
+      <span class="avatar"><%= teacher.name.slice(0,1) %></span>
+      <div><strong><%= teacher.name %></strong><br><small><%= teacher.specialty %></small></div>
+    </div>
+    <h2>Курс бағдарламасы</h2>
+    <div class="lesson-list">
+      <% lessons.forEach(lesson=>{ %>
+      <details class="lesson">
+        <summary><span class="number"><%= lesson.position %></span><strong><%= lesson.title %></strong><small><%= lesson.duration_minutes %> мин</small></summary>
+        <p><%= lesson.content %></p>
+      </details>
+      <% }) %>
+      <% if(!lessons.length){ %><p>Сабақтар әлі қосылмаған.</p><% } %>
+    </div>
+  </section>
+  <aside class="panel sticky">
+    <span class="tag"><%= course.status==='published'?'Тіркелу ашық':'Тіркелу жабық' %></span>
+    <h2><%= course.price===0?'Тегін':course.price.toLocaleString('kk-KZ')+' ₸' %></h2>
+    <p><%= course.duration_hours %> сағат · <%= lessons.length %> сабақ · ID <%= course.id %></p>
+    <form id="currency-form" data-course-id="<%= course.id %>">
+      <label for="currency">Бағаны басқа валютада көру</label>
+      <div class="actions">
+        <select id="currency" name="currency"><option>USD</option><option>EUR</option><option>GBP</option></select>
+        <button class="secondary">Есептеу</button>
+      </div>
+      <p id="currency-result" role="status" hidden></p>
+    </form>
+    <hr>
+    <p id="enroll-login"><a href="/account">Курсқа жазылу үшін кіріңіз</a></p>
+    <form id="enroll-form" data-course-id="<%= course.id %>" hidden>
+      <button class="button full" <%= course.status!=='published'?'disabled':'' %>>Курсқа жазылу</button>
+    </form>
+    <a href="/manage" data-admin hidden>Курсты басқару</a>
+  </aside>
+</div>
+<%- include('partials/footer') %>

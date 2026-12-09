@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+<h1 class="detail-title">Жеке кабинет</h1>
+<section id="profile-card" class="panel account-profile" hidden>
+  <h2 id="profile-name"></h2>
+  <p id="profile-email"></p>
+  <p id="profile-role" class="tag"></p>
+  <div class="actions">
+    <a class="button" href="/learning">Менің оқуым</a>
+    <a class="secondary" href="/manage" data-admin hidden>Курстарды басқару</a>
+    <button type="button" class="secondary" id="logout">Шығу</button>
+  </div>
+</section>
+<div id="auth-forms" class="account-grid">
+  <section class="panel">
+    <h2>Жүйеге кіру</h2>
+    <form id="login-form">
+      <label for="login-email">Email</label>
+      <input id="login-email" name="email" type="email" required maxlength="254" autocomplete="username">
+      <label for="login-password">Құпиясөз</label>
+      <input id="login-password" name="password" type="password" required maxlength="72" autocomplete="current-password">
+      <button class="button">Кіру</button>
+      <p class="form-message" role="alert" hidden></p>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Жаңа тіркелгі</h2>
+    <form id="register-form">
+      <label for="register-name">Аты-жөні</label>
+      <input id="register-name" name="name" required minlength="2" maxlength="100" autocomplete="name">
+      <label for="register-email">Email</label>
+      <input id="register-email" name="email" type="email" required maxlength="254" autocomplete="email">
+      <label for="register-password">Құпиясөз</label>
+      <input id="register-password" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="password-help">
+      <small id="password-help">Кемінде 8 таңба.</small>
+      <button class="button">Тіркелу</button>
+      <p class="form-message" role="alert" hidden></p>
+    </form>
+  </section>
+</div>
+<%- include('partials/footer') %>

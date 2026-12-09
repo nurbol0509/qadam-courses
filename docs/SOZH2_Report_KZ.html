@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>СӨЖ №2 · Qadam Courses</title>
+<style>
+@page {
+  size: A4;
+  margin: 14mm 15mm 16mm;
+  @bottom-left { content: "Qadam Courses · СӨЖ №2"; color: #52646a; font: 9pt "DejaVu Sans"; }
+  @bottom-right { content: counter(page) " / " counter(pages); color: #52646a; font: 9pt "DejaVu Sans"; }
+}
+* { box-sizing:border-box; }
+body { margin:0; font:10.25pt/1.5 "DejaVu Sans", Arial, sans-serif; color:#172e33; }
+.sheet { break-before:page; }
+.sheet:first-child { break-before:auto; }
+.sheet:first-child figure img { max-height:172pt; }
+h1,h2,h3,p { margin:0 0 9pt; }
+h1 { font-size:34pt; line-height:1.07; letter-spacing:-1.4pt; }
+h2 { font-size:24pt; line-height:1.13; letter-spacing:-.55pt; margin-bottom:12pt; }
+h3 { font-size:12pt; line-height:1.28; margin-top:13pt; }
+.kicker { font-size:9pt; font-weight:700; letter-spacing:.75pt; color:#126c62; text-transform:uppercase; }
+.hero { background:#e7f4ee; padding:24pt; border-radius:12pt; margin:0 0 17pt; border-top:7pt solid #168674; }
+.hero .subtitle { color:#2a5b59; font-size:14pt; max-width:435pt; margin:12pt 0 0; }
+.meta { color:#455d62; font-size:9.25pt; margin-top:12pt; }
+.lede { font-size:11.5pt; line-height:1.48; }
+table { width:100%; border-collapse:collapse; font-size:9.15pt; line-height:1.35; margin:12pt 0; }
+th,td { padding:6.2pt 7pt; vertical-align:top; border-bottom:1px solid #d5e2df; text-align:left; }
+th { color:#0d534b; background:#e7f4ee; }
+tr:nth-child(even) td { background:#f5f9f8; }
+.compact th,.compact td { padding:4.4pt 6pt; }
+code { font:8.75pt "DejaVu Sans Mono", monospace; color:#0d5e54; overflow-wrap:anywhere; }
+pre { background:#f1f6f5; padding:10pt; border-radius:5pt; margin:10pt 0; white-space:pre-wrap; }
+pre code { font-size:8.75pt; }
+figure { margin:12pt 0; break-inside:avoid; }
+figure img { display:block; width:100%; border:1px solid #d5e2df; border-radius:5pt; object-fit:contain; }
+figure.medium img { max-height:305pt; object-position:left; }
+figure.short img { max-height:236pt; object-position:left; }
+figcaption { color:#425a60; font-size:8.6pt; line-height:1.42; margin-top:5pt; }
+.callout { background:#eaf5ef; border-left:4pt solid #168674; padding:9pt 12pt; margin:12pt 0; }
+ul,ol { padding-left:20pt; margin:7pt 0 11pt; }
+li { margin-bottom:5pt; }
+a { color:#0d5e54; }
+.metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:10pt; margin:11pt 0; }
+.metric { padding:11pt; background:#eff7f4; border-radius:6pt; font-size:9pt; }
+.metric strong { display:block; font-size:20pt; line-height:1.3; color:#0c6156; }
+</style>
+</head>
+<body>
+<section class="sheet">
+  <div class="hero">
+    <p class="kicker">Студенттің өзіндік жұмысы №2</p>
+    <h1>Qadam Courses</h1>
+    <p class="subtitle">Қауіпсіз және интеграцияланған REST API веб-қызметі</p>
+    <p class="meta">Пәндік аймақ — онлайн курс платформасы · 2026 жылғы 4 желтоқсан</p>
+  </div>
+  <h2>1. Кіріспе</h2>
+  <p class="lede">Жұмыстың мақсаты — СӨЖ №1-де жасалған каталог пен оқу функцияларын сақтап, оларға аутентификация, рөлдер, сыртқы сервис және интерактивті API құжаттамасын қосу.</p>
+  <table>
+    <thead><tr><th>Қабат</th><th>Технология</th><th>Міндеті</th></tr></thead>
+    <tbody>
+      <tr><td>Интерфейс және API</td><td>Node.js 24, Express, EJS</td><td>Курс каталогы, тіркелу, оқу, басқару, REST және XML.</td></tr>
+      <tr><td>Негізгі деректер</td><td>SQLite, <code>node:sqlite</code></td><td>Курстар, сабақтар, пайдаланушылар, жазылулар және прогресс.</td></tr>
+      <tr><td>№7 деректері</td><td>MongoDB, Mongoose</td><td>Курс жоспарлары мен пікірлерінің екі коллекциясы.</td></tr>
+      <tr><td>№7 деректері</td><td>MySQL, mysql2, Sequelize</td><td>Шеберханалар және User–Profile, Course–Lesson, User–Course байланыстары.</td></tr>
+      <tr><td>Сыртқы қызмет</td><td>Frankfurter</td><td>KZT бағасын USD, EUR немесе GBP-мен есептеу.</td></tr>
+    </tbody>
+  </table>
+  <figure class="short">
+    <img src="evidence/catalog.png" alt="Браузердегі Qadam Courses каталогы">
+    <figcaption>1-сурет. Chromium-да ашылған Qadam каталогы. Іздеу, курс саны мен бастапқы карточкалар СӨЖ №1 интерфейсінің жалғасқанын көрсетеді.</figcaption>
+  </figure>
+</section>
+
+<section class="sheet">
+  <p class="kicker">№9 зертханалық жұмыс</p>
+  <h2>2. Аутентификация</h2>
+  <p class="lede"><code>/api/register</code> және <code>/auth/register</code> бір <code>register</code> controller-ін қолданады. Екі login нұсқасы да солай біріктірілді.</p>
+  <ol>
+    <li>Сервер аты-жөнін, email пішімін және құпиясөзді тексереді. Email кіші әріпке келтіріледі, бірегейлігі SQLite-мен бекітіледі.</li>
+    <li><code>bcrypt.hash</code> құпиясөзді cost 12 арқылы хэштейді. Транзакция <code>students</code>, <code>student_profiles</code> және <code>users</code> кестелерін бір қадамда толтырады.</li>
+    <li><code>bcrypt.compare</code> сәтті болса, login HS256 JWT қайтарады. JWT ішінде <code>sub</code>, <code>role</code>, <code>iss</code>, <code>aud</code>, <code>iat</code>, <code>exp</code> бар. Әдепкі мерзім — 3600 секунд.</li>
+    <li><code>authenticate</code> Bearer мәнін, қолтаңбасын және мерзімін тексеріп, қауіпсіз user дерегін <code>req.user</code> ішіне жазады.</li>
+  </ol>
+  <figure class="medium">
+    <img src="evidence/postman-401.jpg" alt="Postman-дағы токенсіз профильдің 401 жауабы">
+    <figcaption>2-сурет. Нақты Postman Desktop сұранысы. Токенсіз <code>GET /api/profile</code> → 401, <code>success:false</code>, <code>code:TOKEN_REQUIRED</code> және қазақша хабарлама.</figcaption>
+  </figure>
+  <div class="callout"><code>role=admin</code> жіберілген ашық тіркелу тестінде API 201 және <code>user.role=customer</code> қайтарды. Admin контейнердің бастапқы сенімді seed қадамында жасалды.</div>
+</section>
+
+<section class="sheet">
+  <p class="kicker">№10 зертханалық жұмыс</p>
+  <h2>3. Авторизация</h2>
+  <p class="lede">СӨЖ №2-дегі User рөлі осы жобада <code>customer</code> деп аталады. Маршруттарға рұқсат пен жазылу иесі Express серверінде тексеріледі.</p>
+  <table>
+    <thead><tr><th>Операция</th><th>Қонақ</th><th>Customer</th><th>Admin</th></tr></thead>
+    <tbody>
+      <tr><td>Каталогты оқу</td><td>200</td><td>200</td><td>200</td></tr>
+      <tr><td>Жеке профиль</td><td>401</td><td>Өз профилі</td><td>Өз профилі</td></tr>
+      <tr><td>Курсты қосу, өзгерту, жою</td><td>401</td><td>403</td><td>201, 200, 200</td></tr>
+      <tr><td>Жазылу және прогресс</td><td>401</td><td>Өз жазбалары</td><td>Барлық жазба</td></tr>
+    </tbody>
+  </table>
+  <p><code>owns</code> жазылудың <code>student_id</code> мәнін <code>req.user.student_id</code> мәнімен салыстырады. Екінші customer-дің бөтен жазылуға PUT және DELETE сұраныстары 403 қайтарды. Иесі жазылуды <code>cancelled</code> күйіне ауыстырды.</p>
+  <figure class="medium">
+    <img src="evidence/browser-admin.png" alt="Әкімші бетіндегі жаңартылған курс">
+    <figcaption>3-сурет. Chromium әкімші панеліндегі жаңартылған курс №9. Тексеру реті: браузерден қосу 201, өңдеу 200, жою 200, сол ID бойынша GET 404. SQLite snapshot-тың SQL нәтижесі: бастапқы атау → жаңа атау → 0 жол.</figcaption>
+  </figure>
+</section>
+
+<section class="sheet">
+  <p class="kicker">Сыртқы веб-қызмет</p>
+  <h2>4. Интеграция</h2>
+  <p class="lede"><code>GET /api/courses/:id/price/:currency</code> курстың бағасын SQLite-ден оқиды. Express Frankfurter-ден KZT бағамын HTTP арқылы сұрап, дөңгелектелген соманы JSON-мен береді.</p>
+  <pre><code>GET https://api.frankfurter.dev/v2/rate/KZT/USD
+{"date":"2026-12-04","base":"KZT","quote":"USD","rate":0.0021852}
+
+15000 × 0.0021852 → 32.78 USD</code></pre>
+  <figure class="medium">
+    <img src="evidence/postman-fx.jpg" alt="Postman экранындағы нақты Frankfurter жауабы">
+    <figcaption>4-сурет. Postman Desktop нақты Compose API-ден 200 алды. <code>priceKzt:15000</code>, <code>convertedPrice:32.78</code>, <code>rate:0.0021852</code>, <code>provider:Frankfurter</code> және провайдер күні көрінеді.</figcaption>
+  </figure>
+  <p>Таймаут — 3500 мс, сәтті бағам кэші — 5 минут. Сервис уақытша қолжетімсіз болса, 503 және <code>FX_UNAVAILABLE</code> қайтады. Тесттегі 503 жергілікті имитация арқылы алынды. Таймаут сынағы жауапты әдейі аяқтамаған жеке жергілікті HTTP сервисін пайдаланды.</p>
+</section>
+
+<section class="sheet">
+  <p class="kicker">OpenAPI 3.0.3</p>
+  <h2>5. API құжаттамасы</h2>
+  <p class="lede">Swagger UI <code>/api-docs/</code> мекенжайында ашылады. Машина оқитын сипаттама <code>/api/openapi.json</code> және репозиторийдегі <code>docs/openapi.json</code> файлында берілген.</p>
+  <p>Құжатта маршрут мақсаты, HTTP әдісі, path/query параметрлері, request және response JSON үлгілері, статус кодтары мен рұқсаттар көрсетілген. <code>bearerAuth</code> қолтаңбалы JWT-ті қорғалған операцияларға жібереді.</p>
+  <ol>
+    <li><code>POST /auth/login</code> арқылы JWT алдым.</li>
+    <li>Swagger-де <strong>Authorize</strong> басып, JWT мәнін енгіздім.</li>
+    <li><strong>GET /api/profile → Try it out → Execute</strong>. Жауап 200 және <code>user.role:admin</code> болды.</li>
+  </ol>
+  <figure class="short">
+    <img src="evidence/swagger-response.png" alt="Swagger UI қорғалған профильдің 200 жауабы">
+    <figcaption>5-сурет. Swagger-дің орындалған профиль сұранысының жауабы. HTTP 200 және <code>user.role</code> Bearer рұқсаты жұмыс істегенін көрсетеді.</figcaption>
+  </figure>
+  <div class="callout">Құжаттағы ашық каталог пен қорғалған жазу операцияларының security параметрлері жеке анықталған. Мысалы, GET <code>/api/courses</code> қонаққа ашық. POST сол маршрут үшін admin қажет.</div>
+</section>
+
+<section class="sheet">
+  <p class="kicker">API және дерекқор сынақтары</p>
+  <h2>6. Тестілеу</h2>
+  <div class="metrics">
+    <div class="metric"><strong>20/20</strong>Node тесті</div>
+    <div class="metric"><strong>59/59</strong>Newman сұранысы</div>
+    <div class="metric"><strong>121/121</strong>Newman тексеруі</div>
+  </div>
+  <p>PDF-тегі 1–10 тесттің реті: <strong>201, 400, 200 + JWT, 401, 401, 200, 403, 201, 200, 401</strong>. Newman — Postman жинағының командалық орындалуы. Төмендегі 500/503/429 жергілікті сынақ серверінде орындалды.</p>
+  <table class="compact">
+    <thead><tr><th>Статус</th><th>Сценарий</th><th>Бақыланған JSON коды</th></tr></thead>
+    <tbody>
+      <tr><td>400</td><td>Қате email, жарамсыз тип/диапазон</td><td><code>VALIDATION_ERROR</code></td></tr>
+      <tr><td>401</td><td>Токен жоқ, жарамсыз немесе мерзімі өткен</td><td><code>TOKEN_REQUIRED / INVALID_TOKEN / TOKEN_EXPIRED</code></td></tr>
+      <tr><td>403</td><td>Customer курсты немесе бөтен жазылуды өзгертеді</td><td><code>FORBIDDEN</code></td></tr>
+      <tr><td>404</td><td>Жойылған курс</td><td><code>NOT_FOUND</code></td></tr>
+      <tr><td>409</td><td>Қайталанған email немесе жазылу</td><td><code>EMAIL_IN_USE / DUPLICATE</code></td></tr>
+      <tr><td>422</td><td>Жабық курс</td><td><code>COURSE_NOT_PUBLISHED</code></td></tr>
+      <tr><td>429</td><td>Оқшауланған бағам лимиті</td><td><code>RATE_LIMITED</code></td></tr>
+      <tr><td>500</td><td>Тесттегі күтпеген TypeError</td><td><code>INTERNAL_ERROR</code></td></tr>
+      <tr><td>503</td><td>Сыртқы тест сервисі қолжетімсіз</td><td><code>FX_UNAVAILABLE</code></td></tr>
+    </tbody>
+  </table>
+  <figure class="short">
+    <img src="evidence/postman-500.jpg" alt="Postman Desktop-тағы 500 Internal Server Error">
+    <figcaption>6-сурет. 3011-порттағы Postman жауабы 500 және <code>INTERNAL_ERROR</code> көрсетті. Клиент JSON-ында сервердің stack trace-і жоқ.</figcaption>
+  </figure>
+</section>
+
+<section class="sheet">
+  <p class="kicker">Docker Compose және Railway</p>
+  <h2>7. Deployment</h2>
+  <p>Жоба Linux x64 ортасында бөлек <code>qadam-verify</code> Compose project ретінде бос volume-дардан көтерілді. <code>api</code>, <code>mongo</code> және <code>mysql</code> үш контейнері де <code>healthy</code> күйіне өтті.</p>
+  <table>
+    <thead><tr><th>Тексеру</th><th>Нақты нәтиже</th></tr></thead>
+    <tbody>
+      <tr><td>Apple Silicon image қолдауы</td><td>Node 24, MySQL 8.4, MongoDB 8.0 registry manifest-терінде <code>linux/arm64/v8</code> бар.</td></tr>
+      <tr><td>Тұрақтылық</td><td><code>down</code> → <code>up -d</code> соңында SQLite курс №8, Mongo-ның екі құжаты және MySQL-дің екі сынақ жазбасы сақталды.</td></tr>
+      <tr><td>Seed</td><td>Тестке дейінгі және кейінгі санаулар сәйкес. Бір admin, 2 ORM user, 3 enrollment, 3 lesson.</td></tr>
+      <tr><td>Порттар</td><td>MySQL 127.0.0.1:3307 және MongoDB 127.0.0.1:27018 арқылы қосылып, SELECT және ObjectId сүзгілері орындалды.</td></tr>
+      <tr><td>Бұлттық жариялау</td><td>Dockerfile, Railway конфигурациясы, private MySQL/Mongo және SQLite volume қадамдары дайын. GitHub CLI тіркелгісі жарамсыз болды және Railway аккаунты қолжетімсіз.</td></tr>
+    </tbody>
+  </table>
+  <p>Жобаны жариялау үшін GitHub репозиторийін Railway-ге қосып, үш тұрақты mount тағайындау қажет. <code>PORT</code>, <code>JWT_SECRET</code>, <code>MONGO_URI</code>, <code>MYSQL_*</code> және admin деректері орта айнымалылары арқылы беріледі. Тексеру реті: <code>/health</code> → ашық каталог → login → Bearer профиль → Swagger.</p>
+  <p>Қадамдар <code>docs/DEPLOYMENT_KZ.md</code> ішінде. Жеке Codex preview авторизацияланған ортаға арналған. Қоғамдық есепке тек Railway домені сырттан тексерілгеннен кейін енгізіледі.</p>
+</section>
+
+<section class="sheet">
+  <p class="kicker">Тапсыру және қорғау</p>
+  <h2>8. Қорытынды</h2>
+  <p class="lede">Qadam каталогы, сабақтар, жазылу және прогресс сақталды. JWT пен RBAC қосылды, үш дерекқор іске қосылды, нақты KZT интеграциясы мен оқшауланған қателер тексерілді.</p>
+  <table class="compact">
+    <thead><tr><th>Бағалау критерийі</th><th>Балл</th><th>Дәлел</th></tr></thead>
+    <tbody>
+      <tr><td>Тіркелу және JWT</td><td>15</td><td>№9, 2-бөлім, Node және Postman</td></tr>
+      <tr><td>RBAC</td><td>15</td><td>№10, 3-бөлім, екі customer, admin CRUD</td></tr>
+      <tr><td>Сыртқы интеграция</td><td>15</td><td>4-бөлім, Frankfurter KZT → USD</td></tr>
+      <tr><td>Swagger</td><td>15</td><td>5-бөлім, Bearer профиль → 200</td></tr>
+      <tr><td>Тестілеу және қателер</td><td>15</td><td>6-бөлім, 20 Node, 121 Newman тексеруі</td></tr>
+      <tr><td>Deployment</td><td>15</td><td>7-бөлім, Docker тексерілді. Қоғамдық деплой аккаунтты қажет етеді.</td></tr>
+      <tr><td>README, есеп, қорғау</td><td>10</td><td>README, қазақша нұсқаулық және бес сценарий</td></tr>
+    </tbody>
+  </table>
+  <h3>MacBook-та қосылатын скриншоттар</h3>
+  <ol>
+    <li><strong>3-бөлім.</strong> DataGrip-та <code>snapshots/catalog.sqlite → main → courses</code> ашыңыз. Admin курс қосқаннан кейін жаңа snapshot алып, сол ID-ді SELECT арқылы көрсетіңіз. Өңделген атаудың және жоюдан кейінгі бос нәтиженің суретін 3-суреттен кейін орналастырыңыз. Linux-та браузер циклі және SQLite сұранысы тексерілді. DataGrip алғаш ашылғанда пайдаланушы келісімін сұрады.</li>
+    <li><strong>6-бөлім.</strong> Postman Desktop-та коллекцияны импорттап, <strong>Run collection</strong> нәтижесіндегі 121 тексеруді түсіріңіз. Скриншотты 6-суреттен кейін қойыңыз. Құпиясөздер мен JWT көрінбесін. Осы есепте жеке Postman Desktop сұраныстарының суреттері және Newman нәтижелері берілді.</li>
+    <li><strong>7-бөлім.</strong> Railway → <strong>Deployments</strong> бетінде сәтті deploy мен HTTPS доменін, сыртқы браузерде Swagger немесе каталогты түсіріңіз. «Бұлттық жариялау» жолының астына нақты домен және сурет қосыңыз.</li>
+  </ol>
+  <p>Курс қосу, өңдеу және жою қадамдары <code>docs/MAC_DATAGRIP_KZ.md</code> ішінде. Суреттерді осы есептің HTML нұсқасына қосып, браузерден басып шығару арқылы PDF жаңартуға болады.</p>
+</section>
+</body>
+</html>
